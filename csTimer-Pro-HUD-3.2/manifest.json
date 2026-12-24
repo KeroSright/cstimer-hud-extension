@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "csTimer Pro HUD",
+  "version": "3.2.0",
+  "description": "HUD cho csTimer: Cross solver, Session Pace, heatmap, biểu đồ, stroke và widget nhạc Spotify.",
+  "permissions": [
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://accounts.spotify.com/*",
+    "https://api.spotify.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "csTimer Pro HUD",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://cstimer.net/*",
+        "*://*.cstimer.net/*"
+      ],
+      "js": [
+        "hud.js",
+        "nowplaying.js"
+      ],
+      "run_at": "document_idle",
+      "css": [
+        "styles.css"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "116"
+}

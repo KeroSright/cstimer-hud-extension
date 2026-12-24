@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>csTimer Pro HUD</title>
+  <style>
+    :root { --bg:#0B0D10; --panel:#12161c; --line:#262C36; --text:#F3F6FA; --muted:#9AA4B2; --accent:#7dd3fc; }
+    * { box-sizing: border-box; }
+    body { width: 330px; margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      font: 13px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+    h1 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+    h2 { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .status { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
+    .status b { color: var(--text); font-weight: 600; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; margin-top: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .row label { flex: 1; }
+    .row small { display: block; color: var(--muted); font-size: 11px; }
+    input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    input[type=range] { width: 120px; accent-color: var(--accent); }
+    .val { width: 42px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+    input[type=text] { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font: 12px ui-monospace, Menlo, Consolas, monospace; }
+    .block { margin-top: 6px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .block p { margin: 0 0 6px; color: var(--muted); font-size: 11px; }
+    .btns { display: flex; gap: 6px; margin-top: 8px; }
+    button { flex: 1; padding: 6px; border: 1px solid var(--line); border-radius: 7px; background: transparent;
+      color: var(--text); cursor: pointer; font: inherit; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #1b2430; }
+    .msg { margin-top: 6px; font-size: 11px; color: var(--muted); min-height: 14px; }
+    .msg.err { color: #f87171; }
+    #hud button { display: block; width: 100%; margin-bottom: 6px; padding: 7px 10px; background: var(--panel); text-align: left; }
+    #hud button:disabled { opacity: .45; cursor: default; }
+    #hudStatus { margin: 0; font-size: 11px; color: var(--muted); min-height: 14px; }
+  </style>
+</head>
+<body>
+  <h1>csTimer Pro HUD</h1>
+  <div id="hud">
+    <button id="toggle-hud" type="button">Toggle HUD Panel</button>
+    <button id="toggle-stroke" type="button">Toggle Timer Stroke</button>
+    <button id="reset-pace" type="button">Reset Today/Week Pace</button>
+    <p id="hudStatus"></p>
+  </div>
+  <h2>Nhạc Spotify</h2>
+  <div class="status" id="status">Đang kiểm tra...</div>
+
+  <div class="row"><label for="enabled">Hiện widget nhạc</label><input type="checkbox" id="enabled" /></div>
+  <div class="row"><label for="showBars">Thanh nhịp</label><input type="checkbox" id="showBars" /></div>
+  <div class="row"><label for="opacity">Độ đậm nền</label><input type="range" id="opacity" min="0.2" max="1" step="0.02" /><span class="val" id="opacityVal"></span></div>
+  <div class="row"><label for="offsetY">Dịch lên/xuống<small>Chỉnh nếu lệch so với dòng scramble</small></label><input type="range" id="offsetY" min="-30" max="120" step="1" /><span class="val" id="offsetYVal"></span></div>
+  <div class="row"><label for="reservedRight">Chừa bên phải<small>Dùng khi không tự nhận ra panel bên phải</small></label><input type="range" id="reservedRight" min="0" max="700" step="10" /><span class="val" id="reservedRightVal"></span></div>
+
+  <h2>Bridge (app Spotify trên máy tính)</h2>
+  <div class="status" id="rhythmStatus">Đang kiểm tra...</div>
+  <div class="block">
+    <p>Chạy <code>start_bridge.bat</code> (Windows) và giữ cửa sổ đó mở. Cổng mặc định 8765.</p>
+    <input type="text" id="bridgePort" style="width:70px" inputmode="numeric" />
+  </div>
+
+  <h2>Spotify API (tuỳ chọn)</h2>
+  <div class="block">
+    <p>Bridge đã đọc được tên bài từ app trên máy này. Chỉ cần mục này khi nghe trên thiết bị khác: tạo app ở developer.spotify.com/dashboard, thêm Redirect URI bên dưới, dán Client ID rồi bấm Kết nối. Spotify yêu cầu tài khoản Premium cho app dạng này.</p>
+    <input type="text" id="clientId" placeholder="Client ID" spellcheck="false" autocomplete="off" />
+    <p style="margin-top:8px">Redirect URI</p>
+    <input type="text" id="redirect" readonly />
+    <div class="btns">
+      <button id="copy" type="button">Sao chép URI</button>
+      <button id="connect" type="button" class="primary">Kết nối</button>
+      <button id="disconnect" type="button">Ngắt</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script src="popup-hud.js"></script>
+  <script src="popup-nowplaying.js"></script>
+</body>
+</html>
