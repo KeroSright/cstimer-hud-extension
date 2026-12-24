@@ -1,6 +1,6 @@
 # csTimer HUD Extension
 
-HUD overlay, Design presets, and local WebSocket beat bridge (127.0.0.1:8765).
+HUD overlay, Design presets, and local WebSocket beat bridge.
 
 ## Install Extension
 1. Open chrome://extensions or edge://extensions
