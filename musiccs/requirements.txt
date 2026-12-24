@@ -1,0 +1,6 @@
+numpy>=1.26
+websockets>=13
+winrt-runtime>=3.0
+winrt-Windows.Foundation>=3.0
+winrt-Windows.Foundation.Collections>=3.0
+winrt-Windows.Media.Control>=3.0
